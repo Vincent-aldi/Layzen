@@ -18,7 +18,6 @@ const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 function attrOk(name: string, value: string): boolean {
   if (!SVG_ATTRS.has(name.toLowerCase())) return false;
   if (/javascript:|data:|expression\(/i.test(value)) return false;
-  // url(...) hanya boleh menunjuk ke id di dalam SVG itu sendiri
   if (/url\(/i.test(value) && !/^url\(\s*['"]?#[\w-]+['"]?\s*\)$/i.test(value.trim())) return false;
   return true;
 }
@@ -53,7 +52,6 @@ export function serializeSvg(el: Element): string {
 
 const cache = new Map<string, string>();
 
-// Bersihkan teks markup SVG apa pun yang tersimpan di data desain.
 export function cleanSvg(markup: string): string {
   const hit = cache.get(markup);
   if (hit !== undefined) return hit;
