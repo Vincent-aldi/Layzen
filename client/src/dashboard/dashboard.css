@@ -1,0 +1,24 @@
+.dash-light {
+  --color-app: #f9fbff;     /* latar halaman, dan latar kolom input di dalam kartu */
+  --color-panel: #ffffff;   /* kartu */
+  --color-raised: #eaeef9;  /* kotak ikon, chip, tab */
+  --color-edge: #dde3f0;    /* garis tepi, sedikit lebih tegas */
+  --color-ink: #0f1a36;
+  --color-muted: #5d6882;
+  --color-accent: #4f46e5;
+}
+
+@keyframes dash-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dash-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+.dash-in  { animation: dash-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.dash-pop { animation: dash-pop 0.18s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-in, .dash-pop { animation: none; }
+}

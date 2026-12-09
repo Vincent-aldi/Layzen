@@ -1,0 +1,27 @@
+# Dependensi dan hasil build
+node_modules/
+dist/
+dist-ssr/
+build/
+
+# Rahasia dan konfigurasi lokal: JANGAN di-commit
+.env
+.env.*
+!.env.example
+*.local
+backup-*.sql
+
+# Log
+*.log
+npm-debug.log*
+
+# Editor dan sistem
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Berkas sementara
+*.patch
+/playground/output.html
