@@ -69,7 +69,7 @@ export default function CodePanel() {
 
   const setTarget = (t: TargetId) => {
     setTargetState(t);
-    setFileIdx(0); // jumlah berkas berbeda tiap target
+    setFileIdx(0);
     try {
       localStorage.setItem(STORE_KEY, t);
     } catch {
@@ -78,7 +78,7 @@ export default function CodePanel() {
   };
   const patch = (p: Partial<CodeOptions>) => {
     setOpts((o) => ({ ...o, ...p }));
-    setFileIdx(0); // opsi seperti pisah komponen mengubah jumlah berkas
+    setFileIdx(0);
   };
 
   const copy = async () => {
@@ -104,7 +104,6 @@ export default function CodePanel() {
     }
   };
 
-  // Proyek banyak halaman: seluruh halaman sebagai HTML + CSS (<nama-berkas>.html), aset dipakai bersama
   const downloadSite = async () => {
     if (busy) return;
     setBusy(true);
