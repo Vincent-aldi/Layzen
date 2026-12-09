@@ -20,7 +20,6 @@ const DASH_ARRAY: Record<Exclude<Dash, 'solid'>, string> = { dashed: '10 6', dot
 
 const num = (v: number) => String(Math.round(v * 100) / 100);
 
-// Bangun markup SVG satu bentuk. viewBox w×h; garis tidak ikut membesar saat di-resize (non-scaling-stroke).
 export function svgMarkup(
   w: number,
   h: number,
@@ -79,7 +78,6 @@ export function writePaint(markup: string, patch: Partial<Paint>): string {
       if (patch.dash === 'dotted') el.setAttribute('stroke-linecap', 'round');
     }
   }
-  // Hanya bentuk buatan Layzen (preserveAspectRatio="none") yang garisnya dibuat tetap tebal saat di-resize.
   if (svg.getAttribute('preserveAspectRatio') === 'none') el.setAttribute('vector-effect', 'non-scaling-stroke');
 
   return serializeSvg(svg);
