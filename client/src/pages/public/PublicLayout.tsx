@@ -6,7 +6,7 @@ import type { AccountUser } from '../../components/landing/AccountMenu';
 import '../../components/landing/landing.css';
 
 interface Props {
-  title: string; // judul tab browser
+  title: string;
   user?: AccountUser | null;
   onLogin: () => void;
   onRegister: () => void;

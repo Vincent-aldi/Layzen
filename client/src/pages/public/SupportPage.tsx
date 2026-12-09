@@ -23,7 +23,6 @@ export default function SupportPage() {
   const [topic, setTopic] = useState(TOPICS[0]);
   const [error, setError] = useState('');
 
-  // Formulir membuka aplikasi email dengan pesan yang sudah terisi, jadi tidak butuh server tambahan.
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);

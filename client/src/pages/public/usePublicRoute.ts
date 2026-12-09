@@ -13,12 +13,10 @@ function subscribe(cb: () => void) {
   return () => window.removeEventListener('hashchange', cb);
 }
 
-// Halaman publik yang sedang dibuka (null = halaman utama atau aplikasi)
 export function usePublicRoute(): PublicRoute | null {
   return useSyncExternalStore(subscribe, read, () => null);
 }
 
-// Keluar dari halaman publik. history.pushState tidak memicu "hashchange", jadi dikirim manual.
 export function leavePublicRoute() {
   history.pushState(null, '', window.location.pathname + window.location.search);
   window.dispatchEvent(new HashChangeEvent('hashchange'));
