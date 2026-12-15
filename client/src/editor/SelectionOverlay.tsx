@@ -50,8 +50,8 @@ export default function SelectionOverlay({
   const device = useUi((s) => s.device);
   const dragging = useUi((s) => s.dragMode !== 'none');
   const editing = useUi((s) => s.editingId !== null && s.editingId === selectedId);
-  const multi = useEditor((s) => selectionOf(s).length > 1); // pilihan ganda digambar oleh MultiSelectionOverlay
-  const locked = useEditor((s) => !!selectedId && lockedIds(s.design).has(selectedId)); // terkunci: tanpa pegangan resize
+  const multi = useEditor((s) => selectionOf(s).length > 1);
+  const locked = useEditor((s) => !!selectedId && lockedIds(s.design).has(selectedId));
 
   const [box, setBox] = useState<Box | null>(null);
   const [live, setLive] = useState<{ w: number; h: number } | null>(null);
