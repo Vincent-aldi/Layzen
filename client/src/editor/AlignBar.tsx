@@ -26,8 +26,6 @@ const DISTRIBUTE: { axis: DistributeAxis; icon: LucideIcon; title: string }[] = 
 
 const btn = 'flex h-7 w-7 items-center justify-center rounded-md text-muted hover:bg-raised hover:text-ink disabled:opacity-35 disabled:hover:bg-transparent';
 
-// Ratakan dan distribusikan elemen berposisi bebas. Satu elemen rata terhadap induknya;
-// dua elemen atau lebih rata terhadap kotak gabungan pilihan.
 export default function AlignBar() {
   const count = useEditor((s) => selectionOf(s).length);
   return (

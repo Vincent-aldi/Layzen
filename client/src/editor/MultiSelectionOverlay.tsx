@@ -12,8 +12,6 @@ const same = (a: Box[], b: Box[]) =>
   a.length === b.length &&
   a.every((x, i) => x.left === b[i].left && x.top === b[i].top && x.width === b[i].width && x.height === b[i].height);
 
-// Bingkai untuk pilihan ganda: garis tipis di setiap elemen + satu kotak pembatas gabungan.
-// Pegangan resize tidak ditampilkan; ubah ukuran lewat panel properti atau pilih satu elemen.
 export default function MultiSelectionOverlay({ wrapperRef }: { wrapperRef: { current: HTMLDivElement | null } }) {
   const design = useEditor((s) => s.design);
   const ids = useEditor(useShallow(selectionOf));
@@ -24,7 +22,7 @@ export default function MultiSelectionOverlay({ wrapperRef }: { wrapperRef: { cu
 
   useLayoutEffect(() => {
     const wrap = wrapperRef.current;
-    if (!wrap || ids.length < 2) return; // tidak digambar (lihat pengecekan sebelum render)
+    if (!wrap || ids.length < 2) return;
     const els = ids
       .map((id) => wrap.querySelector<HTMLElement>(`[data-node-id="${id}"]`))
       .filter((el): el is HTMLElement => !!el);

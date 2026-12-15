@@ -78,15 +78,14 @@ export default function AiTab() {
         body: { prompt, ...(mode === 'edit' && selected ? { context: selected } : {}) },
       });
       const ed = useEditor.getState();
-      // Hasil AI hanya berisi gaya Desktop; tambahkan aturan Tablet/Mobile agar tidak meluber di layar kecil
       const node = autoResponsive(res.node);
-      if (mode === 'edit' && selectedId) ed.setDesign(swap(ed.design, selectedId, node)); // 1 langkah undo
-      else ed.addNode(node); // masuk ke container terpilih, atau ke root
+      if (mode === 'edit' && selectedId) ed.setDesign(swap(ed.design, selectedId, node));
+      else ed.addNode(node);
       setUsage(res.usage);
       setPrompt('');
     } catch (e) {
       setError(e instanceof Error ? e.message : $t('Gagal menghubungi AI'));
-      loadStatus(); // permintaan yang gagal tetap bisa memakai jatah, jadi sinkronkan angka sisa
+      loadStatus();
     } finally {
       setBusy(false);
     }

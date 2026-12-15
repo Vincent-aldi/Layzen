@@ -19,10 +19,8 @@ export function useMarquee() {
     const st = useEditor.getState();
     const hit = (e.target as Element).closest('[data-node-id]');
     const hitId = hit?.getAttribute('data-node-id');
-    // Mulai di atas elemen: itu seret elemen. Elemen terkunci dianggap area kosong (seperti Figma).
     if (hitId && hitId !== st.design.id && !lockedIds(st.design).has(hitId)) return;
 
-    // Abaikan klik pada scrollbar
     const box = e.currentTarget.getBoundingClientRect();
     if (e.clientX - box.left >= e.currentTarget.clientWidth || e.clientY - box.top >= e.currentTarget.clientHeight) return;
 
@@ -59,7 +57,6 @@ export function useMarquee() {
       window.removeEventListener('pointercancel', onUp);
       setRect(null);
       if (active) {
-        // klik yang menyusul setelah melepas mouse tidak boleh membatalkan pilihan
         suppressClick.current = true;
         setTimeout(() => { suppressClick.current = false; }, 50);
       }

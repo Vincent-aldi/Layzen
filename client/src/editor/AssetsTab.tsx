@@ -106,7 +106,7 @@ function FileCard({ a, onHint }: { a: LibraryAsset; onHint: (m: string) => void 
   );
 }
 
-// Pustaka aset: gambar, font, dan berkas dari template. Admin mengatur mana yang tampil ke pengguna.
+// Pustaka aset: gambar, font, dan berkas dari template.
 export default function AssetsTab() {
   const adminMode = useUi((s) => s.adminMode);
   const [group, setGroup] = useState<Group>('');
