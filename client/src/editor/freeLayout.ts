@@ -2,6 +2,7 @@ import { useEditor, findNode, findParent, canFreeParent } from './store';
 import type { DropAt } from './store';
 import { useUi } from './uiStore';
 import { resolveAt } from './responsive';
+import { lockedIds } from './selection';
 import type { FreePosition, Node } from './types';
 
 const f = (v: string) => parseFloat(v) || 0;
@@ -164,4 +165,69 @@ export function addFree(child: Node, at?: DropAt) {
 export function insertFree(child: Node, parentId: string, index: number, at?: DropAt) {
   useEditor.getState().insertNode(child, parentId, index, at);
   fitParentToChild(useEditor.getState().selectedId ?? child.id);
+}
+
+// ---------------------------------------------------------------------------
+// Lepas layout Flex/Grid
+// Elemen yang dibuat AI ditata flex/grid oleh induknya, sehingga tidak punya koordinat dan
+// tidak bisa digeser bebas. freezeLayout mengukur posisi setiap anak, mengubah induk menjadi
+// block, lalu menyimpan posisi anak sebagai koordinat bebas (tampilan tetap sama).
+// ---------------------------------------------------------------------------
+const laidOut = (d?: string) => d === 'flex' || d === 'grid' || d === 'inline-flex' || d === 'inline-grid';
+
+function freezableChildren(parent: Node): Node[] {
+  const st = useEditor.getState();
+  const bp = useUi.getState().device;
+  const locks = lockedIds(st.design);
+  return (parent.children ?? []).filter((c) => {
+    const r = resolveAt(c, bp);
+    return !r.free && !r.hidden && !locks.has(c.id);
+  });
+}
+
+// Hanya di Desktop: posisi bebas diwariskan ke Tablet/Mobile, dan canFreeParent memeriksa display Desktop.
+export function canFreezeLayout(parentId: string): boolean {
+  const st = useEditor.getState();
+  if (useUi.getState().device !== 'desktop') return false;
+  if (lockedIds(st.design).has(parentId)) return false;
+  const parent = findNode(st.design, parentId);
+  if (!parent || (parent.type !== 'container' && parent.type !== 'navbar')) return false;
+  if (!laidOut(resolveAt(parent, 'desktop').styles.display)) return false;
+  return freezableChildren(parent).length > 0;
+}
+
+export function freezeLayout(parentId: string): number {
+  if (!canFreezeLayout(parentId)) return 0;
+  const st = useEditor.getState();
+  const parent = findNode(st.design, parentId);
+  if (!parent) return 0;
+
+  // 1) Ukur semua anak lebih dulu, selagi layout induk masih utuh
+  const items: { id: string; free: FreePosition; nodePatch: Record<string, string> }[] = [];
+  for (const child of freezableChildren(parent)) {
+    const g = geometry(child.id);
+    if (!g) continue;
+    const { x, y } = offsets(g, 'left', 'top');
+    const nodePatch: Record<string, string> = {};
+    if (!resolveAt(child, 'desktop').styles.width) {
+      nodePatch.width = lockedWidth(g.r.width / g.s, (g.prr - g.pl) / g.s);
+    }
+    items.push({ id: child.id, free: { ax: 'left', ay: 'top', x: Math.max(0, x), y: Math.max(0, y) }, nodePatch });
+  }
+  if (!items.length) return 0;
+
+  // 2) Induk jadi block, tinggi saat ini dipertahankan agar anak tidak terpotong
+  const pel = document.querySelector<HTMLElement>(`[data-node-id="${parentId}"]`);
+  const s = useUi.getState().zoom / 100;
+  const ps = resolveAt(parent, 'desktop').styles;
+  const parentPatch: Record<string, string> = { display: 'block' };
+  if (pel && !ps.height) {
+    const ph = Math.round(pel.getBoundingClientRect().height / s);
+    const mh = ps.minHeight;
+    const mhPx = mh ? (mh.endsWith('px') ? parseFloat(mh) : Infinity) : 0;
+    if (mhPx < ph) parentPatch.minHeight = `${ph}px`;
+  }
+
+  st.freezeChildren(parentId, items, parentPatch);
+  return items.length;
 }

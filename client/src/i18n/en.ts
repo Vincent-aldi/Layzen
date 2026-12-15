@@ -1807,4 +1807,11 @@ export const EN: Record<string, string> = {
   "Ulangi": "Redo",
   "Apakah desainnya otomatis responsif?": "Is the design automatically responsive?",
   "Apakah perubahan tersimpan otomatis?": "Are changes saved automatically?",
+  "{0} elemen kini berposisi bebas. Ctrl+Z untuk membatalkan.": "{0} elements are now freely positioned. Press Ctrl+Z to undo.",
+  "Ubah induk menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama": "Turn the parent into a block and make all its children freely positioned; the look stays the same",
+  "⇲ Lepas layout induk (semua anak jadi bebas)": "⇲ Release parent layout (all children become free)",
+  "Ubah elemen ini menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama": "Turn this element into a block and make all its children freely positioned; the look stays the same",
+  "⇲ Lepas layout elemen ini (anak jadi bebas)": "⇲ Release this element's layout (children become free)",
+  "Melepas layout Flex/Grid hanya tersedia di tampilan Desktop.": "Releasing Flex/Grid layout is only available in Desktop view.",
+  "Elemen ini ditata Flex/Grid induknya, jadi menggeser hanya mengubah urutan. Pilih elemen lalu klik “Lepas layout” di panel Position untuk posisi bebas.": "This element is laid out by its Flex/Grid parent, so dragging only changes the order. Select it and click “Release layout” in the Position panel for free positioning.",
 };

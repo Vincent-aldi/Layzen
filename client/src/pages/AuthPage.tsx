@@ -121,7 +121,6 @@ export default function AuthPage({ initialMode = 'login', onBack, onForgot }: Pr
 
   return (
     <div className="chrome relative flex min-h-screen font-sans">
-      <LanguageSwitch className="absolute right-4 top-4 z-10" />
       {/* Panel kiri */}
       <aside className="hidden w-[46%] shrink-0 flex-col bg-[#151821] px-12 py-12 text-white md:flex">
         <button
@@ -145,6 +144,7 @@ export default function AuthPage({ initialMode = 'login', onBack, onForgot }: Pr
         <div className="border-t border-white/10 pt-6 text-xs text-white/50">
           {$t('© 2026 Layzen')}
         </div>
+        <LanguageSwitch tone="dark" className="mt-4 w-fit" />
       </aside>
 
       {/* Panel kanan */}
@@ -288,6 +288,11 @@ export default function AuthPage({ initialMode = 'login', onBack, onForgot }: Pr
               {isLogin ? $t('Daftar sekarang') : $t('Masuk di sini')}
             </button>
           </p>
+
+          {/* Pada layar kecil panel kiri disembunyikan, jadi menu bahasa ditaruh di bawah form */}
+          <div className="mt-10 flex justify-center md:hidden">
+            <LanguageSwitch />
+          </div>
         </form>
       </main>
     </div>

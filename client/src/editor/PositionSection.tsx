@@ -3,10 +3,10 @@ import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical,
   AlignStartHorizontal, AlignStartVertical, FlipHorizontal2, FlipVertical2, RotateCw,
 } from 'lucide-react';
-import { useEditor } from './store';
+import { useEditor, findParent } from './store';
 import { useUi } from './uiStore';
 import { Section } from './ui';
-import { alignTo, canFreeNode, measuredPosition, reanchor, setPosition } from './freeLayout';
+import { alignTo, canFreeNode, canFreezeLayout, freezeLayout, measuredPosition, reanchor, setPosition } from './freeLayout';
 import type { AlignH, AlignV } from './freeLayout';
 import { resolveAt, overrideOf } from './responsive';
 import { flipOf, rotateValue, rotationOf, scaleValue } from './transformStyles';
@@ -59,7 +59,7 @@ function IconButton({
 export default function PositionSection({ node }: { node: Node }) {
   const device = useUi((s) => s.device);
   useUi((s) => s.zoom);
-  useEditor((s) => s.design);
+  const design = useEditor((s) => s.design);
   const updateStyle = useEditor((s) => s.updateStyle);
   const resetOverride = useEditor((s) => s.resetOverride);
   const flowSubtree = useEditor((s) => s.flowSubtree);
@@ -73,6 +73,15 @@ export default function PositionSection({ node }: { node: Node }) {
   const locked = !free && !canFree;
   const x = free ? free.x : (measured?.x ?? 0);
   const y = free ? free.y : (measured?.y ?? 0);
+
+  // Tombol "Lepas layout": untuk elemen flex/grid ini sendiri, atau untuk induk flex/grid dari elemen terkunci
+  const parentId = findParent(design, node.id)?.parent.id;
+  const freezeSelf = canFreezeLayout(node.id) ? node.id : null;
+  const freezeParent = locked && parentId && canFreezeLayout(parentId) ? parentId : null;
+  const runFreeze = (id: string) => {
+    const n = freezeLayout(id);
+    if (n) useUi.getState().notify($t('{0} elemen kini berposisi bebas. Ctrl+Z untuk membatalkan.', n));
+  };
 
   const angle = rotationOf(res.styles);
   const flip = flipOf(res.styles);
@@ -148,6 +157,31 @@ export default function PositionSection({ node }: { node: Node }) {
         {locked && (
           <p className="mt-2 text-[11px] leading-4 text-muted">
             {$t('Elemen ini ditata oleh layout Flex/Grid induknya, jadi posisinya mengikuti induk.')}
+          </p>
+        )}
+        {freezeParent && (
+          <button
+            type="button"
+            onClick={() => runFreeze(freezeParent)}
+            className="mt-2 block text-[11px] text-accent hover:underline"
+            title={$t('Ubah induk menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama')}
+          >
+            {$t('⇲ Lepas layout induk (semua anak jadi bebas)')}
+          </button>
+        )}
+        {freezeSelf && (
+          <button
+            type="button"
+            onClick={() => runFreeze(freezeSelf)}
+            className="mt-2 block text-[11px] text-accent hover:underline"
+            title={$t('Ubah elemen ini menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama')}
+          >
+            {$t('⇲ Lepas layout elemen ini (anak jadi bebas)')}
+          </button>
+        )}
+        {!free && !freezeSelf && !freezeParent && device !== 'desktop' && (locked || node.children?.length) && (
+          <p className="mt-2 text-[11px] leading-4 text-muted">
+            {$t('Melepas layout Flex/Grid hanya tersedia di tampilan Desktop.')}
           </p>
         )}
         {free && (free.ax !== 'left' || free.ay !== 'top') && (

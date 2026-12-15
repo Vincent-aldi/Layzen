@@ -21,6 +21,7 @@ import { resolveAt } from "./responsive";
 import { snapMove, SNAP_PX } from "./snapMath";
 import type { SnapRect } from "./snapMath";
 import type { Node } from "./types";
+import { $t } from "../i18n/index";
 
 type DragData =
   | { kind: "new"; key: ElementKey }
@@ -470,7 +471,23 @@ export default function EditorDnd({ children }: { children: ReactNode }) {
       else useEditor.getState().nudgeFree(data.id, dx, dy);
       return;
     }
-    if (!r) return;
+    // Elemen yang ditata Flex/Grid induknya tidak bisa diletakkan bebas: beri tahu alasannya
+    const flowHint = () => {
+      if (data.kind !== "move") return;
+      const loc = findParent(design, data.id);
+      const dev = useUi.getState().device;
+      if (loc && !canFreeParent(loc.parent, dev)) {
+        useUi
+          .getState()
+          .notify(
+            $t("Elemen ini ditata Flex/Grid induknya, jadi menggeser hanya mengubah urutan. Pilih elemen lalu klik “Lepas layout” di panel Position untuk posisi bebas."),
+          );
+      }
+    };
+    if (!r) {
+      flowHint();
+      return;
+    }
     const at = r.hint ? undefined : dropPoint(r.parentId, pointerOf(e));
 
     if (data.kind === "new") {
@@ -495,6 +512,7 @@ export default function EditorDnd({ children }: { children: ReactNode }) {
       if (asset) insertFree(assetNode(asset), r.parentId, r.index, at);
     } else {
       moveNode(data.id, r.parentId, r.index);
+      if (useEditor.getState().design === design) flowHint();
     }
   };
 

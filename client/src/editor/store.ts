@@ -171,6 +171,11 @@ interface EditorState {
     parentId: string,
     parentPatch: Record<string, string>
   ) => void;
+  freezeChildren: (
+    parentId: string,
+    items: { id: string; free: FreePosition; nodePatch: Record<string, string> }[],
+    parentPatch: Record<string, string>
+  ) => void;
   freeLive: (id: string, patch: Partial<FreePosition>) => void;
   nudgeFree: (id: string, dx: number, dy: number) => void;
   resetOverride: (id: string, field: 'all' | 'style' | 'free' | 'hidden', key?: string) => void;
@@ -794,6 +799,20 @@ export const useEditor = create<EditorState>((set, get) => ({
       );
       const next = mapNode(withNode, parentId, (p) => applyStylesAt(p, bp, parentPatch));
       return { ...withHistory(s, next), selectedId: id };
+    }),
+
+  // Lepas layout Flex/Grid sebuah induk: semua anak jadi berposisi bebas di koordinat saat ini.
+  // Satu langkah undo; pilihan elemen tidak berubah.
+  freezeChildren: (parentId, items, parentPatch) =>
+    set((s) => {
+      if (!items.length) return s;
+      const bp = currentBp();
+      let design = s.design;
+      for (const it of items) {
+        design = mapNode(design, it.id, (n) => applyStylesAt(applyFreeAt(n, bp, it.free), bp, it.nodePatch));
+      }
+      design = mapNode(design, parentId, (p) => applyStylesAt(p, bp, parentPatch));
+      return withHistory(s, design);
     }),
 
   // Dipakai saat resize: tanpa riwayat undo
