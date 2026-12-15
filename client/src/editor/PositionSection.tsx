@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical,
-  AlignStartHorizontal, AlignStartVertical, FlipHorizontal2, FlipVertical2, RotateCw,
+  AlignStartHorizontal, AlignStartVertical, FlipHorizontal2, FlipVertical2, RotateCw, Ungroup, Unlink,
 } from 'lucide-react';
 import { useEditor, findParent } from './store';
 import { useUi } from './uiStore';
@@ -159,25 +159,25 @@ export default function PositionSection({ node }: { node: Node }) {
             {$t('Elemen ini ditata oleh layout Flex/Grid induknya, jadi posisinya mengikuti induk.')}
           </p>
         )}
-        {freezeParent && (
-          <button
-            type="button"
-            onClick={() => runFreeze(freezeParent)}
-            className="mt-2 block text-[11px] text-accent hover:underline"
-            title={$t('Ubah induk menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama')}
-          >
-            {$t('⇲ Lepas layout induk (semua anak jadi bebas)')}
-          </button>
-        )}
-        {freezeSelf && (
-          <button
-            type="button"
-            onClick={() => runFreeze(freezeSelf)}
-            className="mt-2 block text-[11px] text-accent hover:underline"
-            title={$t('Ubah elemen ini menjadi block dan jadikan semua anaknya berposisi bebas, tampilan tetap sama')}
-          >
-            {$t('⇲ Lepas layout elemen ini (anak jadi bebas)')}
-          </button>
+        {(freezeParent || freezeSelf) && (
+          <div className={`${box} mt-2 w-20`}>
+            {freezeParent && (
+              <IconButton
+                label={$t('Lepas layout induk (semua anak jadi bebas)')}
+                onClick={() => runFreeze(freezeParent)}
+              >
+                <Unlink size={16} />
+              </IconButton>
+            )}
+            {freezeSelf && (
+              <IconButton
+                label={$t('Lepas layout elemen ini (anak jadi bebas)')}
+                onClick={() => runFreeze(freezeSelf)}
+              >
+                <Ungroup size={16} />
+              </IconButton>
+            )}
+          </div>
         )}
         {!free && !freezeSelf && !freezeParent && device !== 'desktop' && (locked || node.children?.length) && (
           <p className="mt-2 text-[11px] leading-4 text-muted">
