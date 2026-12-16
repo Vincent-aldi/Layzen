@@ -1,7 +1,4 @@
 import type { IRNode } from '../generator';
-
-// Dialek markup. Kelas bisa ditulis `class` atau `className`, dan tiap framework punya karakter
-// khusus (kurung kurawal, @) yang harus di-escape agar tidak dianggap sintaks template.
 export type Dialect = 'html' | 'jsx' | 'vue' | 'svelte' | 'astro' | 'angular';
 
 const BRACES = new Set<Dialect>(['jsx', 'vue', 'svelte', 'astro', 'angular']);
@@ -20,7 +17,6 @@ export function escAttr(s: string, d: Dialect): string {
   return out;
 }
 
-// SVG sudah dibersihkan (cleanSvg), bentuknya pasti `<tag nama="nilai">`. JSX butuh nama atribut camelCase.
 const OPEN_TAG = /<([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"]*")*)\s*>/g;
 const ATTR = /([\w:-]+)="([^"]*)"/g;
 
@@ -59,7 +55,7 @@ export function writeMarkup(n: IRNode, d: Dialect, depth: number): string {
   return `${pad}${open}${escText(n.text ?? '', d)}</${n.tag}>`;
 }
 
-/* ---------- JavaScript / TypeScript: membangun DOM lewat kode ---------- */
+// JavaScript / TypeScript: membangun DOM lewat kode
 
 const q = (s: string) =>
   "'" +

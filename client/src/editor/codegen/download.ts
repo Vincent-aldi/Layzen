@@ -6,7 +6,6 @@ import { TARGETS, type CodeOptions, type TargetId } from './types';
 
 const isLocal = (src: string) => new RegExp(`^(?:(?:data|blob):|${LIBRARY_ASSET}$)`).test(src);
 
-// Unduh gambar/font yang dipakai desain, lalu ganti alamatnya menjadi jalur berkas di dalam proyek.
 async function localize(parts: Parts, prefix: string) {
   const collector = createAssetCollector();
   const toLocal = async (src: string) => {

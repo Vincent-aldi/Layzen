@@ -156,7 +156,6 @@ export function guideFor(target: TargetId, o: CodeOptions, files: string[]): Gui
   }
 }
 
-// Tag HTML di teks biasa harus dibungkus kode agar tidak hilang saat Markdown dirender
 const tagsToCode = (t: string) => t.replace(/<[^>]+>/g, (m) => `\`${m}\``);
 
 export function guideMarkdown(g: Guide, label: string): string {

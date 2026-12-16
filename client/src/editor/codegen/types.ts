@@ -39,8 +39,6 @@ export interface CodeFile {
 
 export interface Emitted {
   files: CodeFile[];
-  // Lokasi folder aset di dalam proyek dan awalan URL-nya di kode.
-  // Contoh Vite/React: assetRoot 'public/', assetUrl '/' -> gambar di public/assets/images/x.png, dipanggil '/assets/images/x.png'.
   assetRoot: string;
   assetUrl: string;
 }

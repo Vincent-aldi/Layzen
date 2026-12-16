@@ -33,7 +33,6 @@ export function buildParts(
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// CSS lengkap. `withImports`: sertakan @import Google Fonts (untuk target yang tidak punya <head> sendiri).
 function cssText(p: Parts, withImports: boolean): string {
   const css = [withImports ? p.imports : '', p.faces, RESET, p.rules].filter(Boolean).join('\n\n') + '\n';
   return p.minify ? minifyCss(css) : css;
@@ -44,8 +43,6 @@ const file = (path: string, content: string, lang: FileLang): CodeFile => ({
   content: content.endsWith('\n') ? content : content + '\n',
   lang,
 });
-
-/* ---------- Pisah jadi komponen ---------- */
 
 interface Split {
   root: IRNode | null;
@@ -80,8 +77,6 @@ function splitTree(tree: IRNode | null): Split {
 
 const importLines = (comps: Split['comps'], line: (name: string) => string) =>
   comps.length ? comps.map((c) => line(c.name)).join('\n') + '\n' : '';
-
-/* ---------- Pembuat per target ---------- */
 
 function emitHtml(p: Parts, o: CodeOptions): Emitted {
   const body = irToHtml(p.tree);
@@ -177,7 +172,7 @@ function h(
 }
 
 function icon(className: string, markup: string): HTMLElement {
-  const el = document.createElement('span');
+  const el = docu/* ---------- Pembuat per target ---------- */ment.createElement('span');
   el.className = className;
   el.innerHTML = markup;
   return el;
@@ -232,7 +227,6 @@ function emitNext(p: Parts, o: CodeOptions): Emitted {
 
   const page = `${importLines(comps, (n) => `import ${n} from './components/${n}';`)}${comps.length ? '\n' : ''}${comp('Home', root)}`;
   const files: CodeFile[] = [
-    // Halaman tanpa <img> langsung (semua gambar ada di komponen) tidak perlu komentar lint
     file(`app/page.${x}`, page.includes("<img") ? `${lint}\n${page}` : page, x),
     file('app/globals.css', cssText(p, true), 'css'),
     ...comps.map((c) => {
@@ -248,7 +242,6 @@ function emitVue(p: Parts, o: CodeOptions, nuxt: boolean): Emitted {
   const { root, comps } = o.split ? splitTree(p.tree) : { root: p.tree, comps: [] };
   const tpl = (node: IRNode | null) => `<template>\n${node ? writeMarkup(node, 'vue', 1) : '  <div></div>'}\n</template>`;
   const lang = o.typescript ? ' lang="ts"' : '';
-  // Nuxt memuat komponen dari folder components/ secara otomatis, Vue biasa perlu import manual
   const script =
     comps.length && !nuxt
       ? `<script setup${lang}>\n${importLines(comps, (n) => `import ${n} from './components/${n}.vue';`)}</script>\n\n`
