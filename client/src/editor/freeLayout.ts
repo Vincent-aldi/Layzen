@@ -3,6 +3,7 @@ import type { DropAt } from './store';
 import { useUi } from './uiStore';
 import { resolveAt } from './responsive';
 import { lockedIds } from './selection';
+import { $t } from '../i18n/index';
 import type { FreePosition, Node } from './types';
 
 const f = (v: string) => parseFloat(v) || 0;
@@ -185,15 +186,21 @@ function freezableChildren(parent: Node): Node[] {
   });
 }
 
+// Alasan "Lepas layout" tidak bisa dijalankan pada sebuah container (null = bisa).
 // Hanya di Desktop: posisi bebas diwariskan ke Tablet/Mobile, dan canFreeParent memeriksa display Desktop.
-export function canFreezeLayout(parentId: string): boolean {
+export function freezeBlockReason(parentId: string): string | null {
   const st = useEditor.getState();
-  if (useUi.getState().device !== 'desktop') return false;
-  if (lockedIds(st.design).has(parentId)) return false;
+  if (useUi.getState().device !== 'desktop') return $t('Hanya tersedia di tampilan Desktop');
+  if (lockedIds(st.design).has(parentId)) return $t('Elemen terkunci');
   const parent = findNode(st.design, parentId);
-  if (!parent || (parent.type !== 'container' && parent.type !== 'navbar')) return false;
-  if (!laidOut(resolveAt(parent, 'desktop').styles.display)) return false;
-  return freezableChildren(parent).length > 0;
+  if (!parent || (parent.type !== 'container' && parent.type !== 'navbar')) return $t('Elemen ini bukan container');
+  if (!laidOut(resolveAt(parent, 'desktop').styles.display)) return $t('Layout bukan Flex/Grid');
+  if (freezableChildren(parent).length === 0) return $t('Tidak ada anak yang bisa dilepas');
+  return null;
+}
+
+export function canFreezeLayout(parentId: string): boolean {
+  return freezeBlockReason(parentId) === null;
 }
 
 export function freezeLayout(parentId: string): number {

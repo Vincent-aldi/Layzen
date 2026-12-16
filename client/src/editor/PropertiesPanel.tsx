@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { CopyPlus, ArrowUp, ArrowDown, Trash2, Eye, EyeOff } from 'lucide-react';
-import { useEditor, findNode } from './store';
+import { CopyPlus, ArrowUp, ArrowDown, Trash2, Eye, EyeOff, Unlink, Ungroup } from 'lucide-react';
+import { useEditor, findNode, findParent } from './store';
+import { canFreeNode, freezeBlockReason, freezeLayout } from './freeLayout';
 import { selectionOf, lockedIds } from './selection';
 import { useUi } from './uiStore';
 import { resolveAt, overrideOf, BREAKPOINT_MAX } from './responsive';
@@ -46,6 +47,20 @@ export default function PropertiesPanel() {
   if (!node) return null;
   const isRoot = node.id === design.id;
   const r = resolveAt(node, device);
+
+  // Tombol "Lepas layout" selalu tampil; nonaktif dengan alasan bila tidak bisa dijalankan
+  const parentId = findParent(design, node.id)?.parent.id;
+  const flowLocked = !r.free && !canFreeNode(node.id);
+  const selfReason = freezeBlockReason(node.id);
+  const parentReason = !parentId
+    ? $t('Elemen ini tidak punya induk')
+    : !flowLocked
+      ? $t('Elemen ini sudah bisa digeser bebas')
+      : freezeBlockReason(parentId);
+  const runFreeze = (id: string) => {
+    const n = freezeLayout(id);
+    if (n) useUi.getState().notify($t('{0} elemen kini berposisi bebas. Ctrl+Z untuk membatalkan.', n));
+  };
   const ov = overrideOf(node, device);
 
   const val = (key: string) => r.styles[key] ?? '';
@@ -198,6 +213,24 @@ export default function PropertiesPanel() {
           >
             {r.hidden ? <EyeOff size={16} /> : <Eye size={16} />}
           </IconBtn>
+          <span className="inline-flex" title={parentReason ?? undefined}>
+            <IconBtn
+              title={parentReason ?? $t('Lepas layout induk (semua anak jadi bebas)')}
+              disabled={!!parentReason}
+              onClick={() => parentId && runFreeze(parentId)}
+            >
+              <Unlink size={16} />
+            </IconBtn>
+          </span>
+          <span className="inline-flex" title={selfReason ?? undefined}>
+            <IconBtn
+              title={selfReason ?? $t('Lepas layout elemen ini (anak jadi bebas)')}
+              disabled={!!selfReason}
+              onClick={() => runFreeze(node.id)}
+            >
+              <Ungroup size={16} />
+            </IconBtn>
+          </span>
           <div className="flex-1" />
           <IconBtn title={$t('Hapus (Delete)')} disabled={isRoot} onClick={() => removeNode(node.id)}>
             <Trash2 size={16} />
