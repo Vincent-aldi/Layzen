@@ -18,12 +18,8 @@ export type ElementKey =
   | ShapeKey;
 
 export const isShape = (k: ElementKey): k is ShapeKey => (SHAPE_KEYS as readonly string[]).includes(k);
-
-// Bentuk dibuat sebagai node `svg` satu elemen: isi (fill) dan garis (stroke) bisa diatur lewat
-// panel "Isi & Garis". Ukuran diubah dengan resize biasa; garis tetap tebal berapa pun ukurannya.
 interface ShapeSpec { name: string; w: number; h: number; tag: string; geom: string; vb?: [number, number]; cap?: 'round' | 'butt' }
 
-// "50% 0%, 0% 100%" -> "50,0 0,100" (viewBox 100×100)
 const pts = (list: string) =>
   list.split(',').map((p) => p.trim().split(/\s+/).map((v) => parseFloat(v)).join(',')).join(' ');
 const poly = (name: string, w: number, h: number, list: string): ShapeSpec => ({ name, w, h, tag: 'polygon', geom: `points="${pts(list)}"` });
@@ -75,7 +71,6 @@ function grid(cols: number): Node {
   return {
     id: uid(), type: 'container', name: `Grid ${cols} kolom`,
     styles: { display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: '16px', padding: '16px' },
-    // Tablet: maksimal 2 kolom. Mobile: 1 kolom (mobile mewarisi tablet).
     responsive: {
       ...(cols > 2 ? { tablet: { styles: { gridTemplateColumns: 'repeat(2, 1fr)' } } } : {}),
       mobile: { styles: { gridTemplateColumns: '1fr' } },

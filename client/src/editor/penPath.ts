@@ -56,7 +56,6 @@ export function bounds(anchors: Anchor[], closed: boolean) {
   return { minX, minY, maxX, maxY };
 }
 
-// Hilangkan titik ganda berurutan (mis. akibat klik dua kali).
 export function dedupe(anchors: Anchor[], eps = 2): Anchor[] {
   return anchors.filter((a, i) => i === 0 || Math.hypot(a.x - anchors[i - 1].x, a.y - anchors[i - 1].y) > eps);
 }

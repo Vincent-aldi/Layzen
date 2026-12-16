@@ -1,6 +1,6 @@
 // Deteksi elemen yang keluar dari lebar kertas (Tablet/Mobile) di canvas.
 
-const TOLERANCE = 1.5; // px layar; mengabaikan selisih pembulatan
+const TOLERANCE = 1.5;
 
 export function measureOverflow(paper: HTMLElement): string[] {
   const pr = paper.getBoundingClientRect();

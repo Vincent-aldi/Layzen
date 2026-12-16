@@ -110,7 +110,6 @@ export function planAlign(
   return { deltas, message: skippedMessage(t.skipped) };
 }
 
-// Jarak antar elemen dibuat sama; elemen paling kiri/atas dan paling kanan/bawah tidak bergeser.
 export function planDistribute(
   design: Node,
   selection: string[],
@@ -132,7 +131,7 @@ export function planDistribute(
   const h = axis === 'h';
   const start = (r: Rect) => (h ? r.left : r.top);
   const end = (r: Rect) => (h ? r.right : r.bottom);
-  items.sort((a, b) => start(a.r) + end(a.r) - (start(b.r) + end(b.r))); // urut menurut titik tengah
+  items.sort((a, b) => start(a.r) + end(a.r) - (start(b.r) + end(b.r)));
 
   const first = items[0];
   const last = items[items.length - 1];

@@ -59,7 +59,7 @@ function plan(node: Node, centered: boolean): Record<Level, Record<string, strin
     }
   }
 
-  // Ukuran font besar
+  // Ukuran font
   const fs = px(s.fontSize);
   if (fs !== null) {
     if (fs >= 48) { set('tablet', 'fontSize', scalePx(fs, 0.8, 32)); set('mobile', 'fontSize', scalePx(fs, 0.6, 28)); }
@@ -67,7 +67,7 @@ function plan(node: Node, centered: boolean): Record<Level, Record<string, strin
     else if (fs >= 24) set('mobile', 'fontSize', scalePx(fs, 0.85, 20));
   }
 
-  // Padding dan gap besar
+  // Padding dan gap
   set('tablet', 'padding', scaleBox(s.padding, 0.75, 16));
   set('mobile', 'padding', scaleBox(s.padding, 0.5, 16));
   set('tablet', 'gap', scaleBox(s.gap, 0.75, 12, 32));

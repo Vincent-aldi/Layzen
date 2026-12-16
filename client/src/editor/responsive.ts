@@ -17,7 +17,6 @@ export interface Resolved {
   hidden: boolean;
 }
 
-// Nilai akhir sebuah elemen pada ukuran layar tertentu (dasar + override yang berlaku).
 export function resolveAt(node: Node, bp: Breakpoint): Resolved {
   const styles: Record<string, string> = { ...node.styles };
   let free = node.free;

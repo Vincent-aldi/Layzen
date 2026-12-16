@@ -36,7 +36,7 @@ export function Field({
   label: string;
   wide?: boolean;
   children: ReactNode;
-  overridden?: boolean; // nilai ini berbeda dari ukuran layar di atasnya
+  overridden?: boolean;
   onReset?: () => void;
 }) {
   return (

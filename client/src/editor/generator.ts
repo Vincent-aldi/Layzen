@@ -116,8 +116,8 @@ export function generateIR(root: Node, opts: GenerateOptions = {}): { tree: IRNo
       if (Object.keys(css).length) list.push(`.${cls} {\n${declarations(css)}\n}`);
     };
     push(base, d.css);
-    push(tablet, diff(d.css, t.css)); // tablet menimpa desktop
-    push(mobile, diff(t.css, m.css)); // mobile menimpa tablet
+    push(tablet, diff(d.css, t.css));
+    push(mobile, diff(t.css, m.css));
 
     const out: IRNode = { kind: 'el', tag, cls, name: node.name, children: [] };
 

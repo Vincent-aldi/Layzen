@@ -18,8 +18,7 @@ export interface CustomFont {
   format?: 'woff2' | 'woff' | 'truetype' | 'opentype'; 
 }
 
-/* ---------- Font bawaan ---------- */
-
+// Font bawaan
 export const DEFAULT_WEIGHTS = '400;500;600;700';
 
 export const FONTS: FontDef[] = [
@@ -35,14 +34,13 @@ export const FONTS: FontDef[] = [
   { name: 'Georgia',           value: 'Georgia, serif',                  google: false, weights: '' },
 ];
 
-/* ---------- Validasi & nilai ---------- */
+// Validasi & nilai
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// Nama font masuk ke CSS dan URL, jadi harus dibatasi ketat
 export const isSafeFamily = (s: string) => /^[A-Za-z0-9][A-Za-z0-9 -]{0,39}$/.test(s);
 export const familyValue = (f: { family: string }) => `'${f.family}', sans-serif`;
 
-/* ---------- Google Fonts ---------- */
+// Google Fonts
 
 export const googleUrl = (name: string, weights: string) =>
   `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}${weights ? ':wght@' + weights : ''}&display=swap`;
@@ -77,7 +75,7 @@ export function loadFont(value: string) {
   if (f?.google) void loadGoogle(f.name, f.weights);
 }
 
-/* ---------- Font hasil upload (@font-face) ---------- */
+// Font hasil upload (@font-face) ----------
 
 export function fontFaceCss(custom: CustomFont[], used?: Set<string>): string {
   return custom
@@ -146,7 +144,7 @@ export async function uploadFont(file: File): Promise<{ id: string; mime: string
   });
 }
 
-/* ---------- Font yang dipakai desain ---------- */
+// Font yang dipakai desain
 
 export function usedValues(root: Node): Set<string> {
   const out = new Set<string>();

@@ -116,7 +116,6 @@ export default function SelectionOverlay({
     const startH = box.height / scale;
     const aspect = startW / startH;
 
-    // Snap saat resize hanya untuk elemen berposisi bebas
     const startEl = document.querySelector<HTMLElement>(`[data-node-id="${selectedId}"]`);
     const sb = startEl?.getBoundingClientRect();
     const startRect = sb ? { left: sb.left, top: sb.top, right: sb.right, bottom: sb.bottom } : null;

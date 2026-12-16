@@ -14,7 +14,6 @@ interface LibraryState {
   remove: (id: string) => void;
 }
 
-// Tersimpan di localStorage browser. Nanti bisa dipindah ke tabel component_templates.
 export const useLibrary = create<LibraryState>()(
   persist(
     (set) => ({

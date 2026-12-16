@@ -21,8 +21,6 @@ export const isProjectDocument = (v: unknown): v is ProjectDocument =>
   isObj(v) && v.type === 'project' && Array.isArray(v.pages);
 
 export const newPageId = () => 'pg-' + Math.random().toString(36).slice(2, 10);
-
-// "Tentang Kami!" -> "tentang-kami"
 export function slugify(text: string): string {
   const s = text
     .normalize('NFD')
@@ -36,8 +34,6 @@ export function slugify(text: string): string {
 }
 
 export const isValidSlug = (s: string) => /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/.test(s);
-
-// Slug unik di antara `taken`; 'index' hanya untuk halaman pertama
 export function uniqueSlug(base: string, taken: Iterable<string>): string {
   const used = new Set(taken);
   const clean = (b: string) => (b === FIRST_SLUG || RESERVED.has(b) ? `${b}-2` : b);
@@ -50,7 +46,6 @@ export function uniqueSlug(base: string, taken: Iterable<string>): string {
   }
 }
 
-// Halaman pertama selalu 'index'; halaman lain tidak boleh memakai 'index' dan slug harus unik
 export function normalizeSlugs(pages: PageMeta[]): PageMeta[] {
   const out: PageMeta[] = [];
   const taken = new Set<string>([FIRST_SLUG]);
@@ -82,8 +77,6 @@ export const blankPageTree = (): Node => ({
 });
 
 export interface ParsedDocument { pages: PageMeta[]; trees: Record<string, Node>; activeId: string }
-
-// Terima format lama (pohon root) maupun pembungkus banyak halaman.
 export function parseDocument(raw: unknown, fallback: Node = blankPageTree()): ParsedDocument {
   if (isProjectDocument(raw)) {
     const valid = raw.pages.filter(
@@ -109,7 +102,6 @@ export function parseDocument(raw: unknown, fallback: Node = blankPageTree()): P
   return { pages: [{ id, name: 'Beranda', slug: FIRST_SLUG }], trees: { [id]: tree }, activeId: id };
 }
 
-// Dokumen yang disimpan: 1 halaman = pohon saja (format lama), 2+ halaman = pembungkus
 export function buildDocument(pages: PageMeta[], trees: Record<string, Node>): Node | ProjectDocument {
   if (pages.length === 1) return trees[pages[0].id];
   return {
@@ -120,7 +112,6 @@ export function buildDocument(pages: PageMeta[], trees: Record<string, Node>): N
   };
 }
 
-// Pohon halaman pertama dari dokumen apa pun (untuk thumbnail di dashboard)
 export function treeOfDocument(raw: unknown): Node | null {
   if (isProjectDocument(raw)) {
     const first = raw.pages.find((p) => isObj(p) && isObj(p.tree));

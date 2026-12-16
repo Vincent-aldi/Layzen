@@ -129,7 +129,6 @@ function NodeView({ node, selectedId, onSelect, depth = 0, groupTop, lockedAbove
     else onSelect(target);
   };
 
-  // Double-click pada elemen teks: masuk mode edit
   const startEdit = (e: MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -137,7 +136,6 @@ function NodeView({ node, selectedId, onSelect, depth = 0, groupTop, lockedAbove
     useUi.getState().setEditingId(node.id);
   };
 
-  // Klik dua kali: teks masuk mode edit;
   const handleDoubleClick = (e: MouseEvent) => {
     if (locked) return;
     if (editable) {
@@ -151,7 +149,6 @@ function NodeView({ node, selectedId, onSelect, depth = 0, groupTop, lockedAbove
     }
   };
 
-  // Selesai mengedit. save = false berarti batal.
   const finish = (save: boolean) => {
     const el = elRef.current;
     if (!el || useUi.getState().editingId !== node.id) return;

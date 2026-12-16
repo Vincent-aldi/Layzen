@@ -14,8 +14,6 @@ export function measureNode(id: string): Box | null {
 }
 
 const newId = () => 'g' + Math.random().toString(36).slice(2, 10);
-
-// Properti flex induk yang disalin ke grup agar susunan elemen di dalam grup tidak berubah
 const FLEX_KEYS = ['display', 'flexDirection', 'flexWrap', 'gap', 'rowGap', 'columnGap', 'alignItems', 'justifyContent'];
 
 export function locate(design: Node, id: string): { parent: Node; index: number } | null {
@@ -92,8 +90,6 @@ export function planGroup(
   }
 
   const isFree = kids.map((k) => !!resolveAt(k, bp).free);
-
-  // --- Grup elemen biasa (mengikuti alur) ---
   if (isFree.every((f) => !f)) {
     const styles: Record<string, string> = {};
     const responsive: NonNullable<Node['responsive']> = {};
@@ -112,7 +108,6 @@ export function planGroup(
     return { parentId: parent.id, ids: kids.map((k) => k.id), index, group };
   }
 
-  // --- Grup elemen berposisi bebas ---
   if (isFree.some((f) => !f)) {
     return { error: $t('Elemen berposisi bebas dan elemen biasa tidak bisa dikelompokkan bersamaan.') };
   }

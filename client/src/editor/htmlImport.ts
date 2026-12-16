@@ -46,8 +46,7 @@ const uid = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12);
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 const num = (v: string) => parseFloat(v) || 0;
 
-/* Sanitasi HTML */
-
+// Sanitasi HTML
 const REMOVE_TAGS = new Set([
   'script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'link', 'meta',
   'base', 'noscript', 'template', 'applet', 'foreignobject', 'use', 'animate', 'set',
@@ -102,8 +101,7 @@ function parseInput(raw: string): Parsed {
   };
 }
 
-/* Iframe pengolah */
-
+// Iframe pengolah
 function makeFrame(srcdoc: string, allowScripts: boolean): Promise<HTMLIFrameElement> {
   return new Promise((resolve, reject) => {
     const f = document.createElement('iframe');
@@ -144,8 +142,7 @@ async function waitForCss(f: HTMLIFrameElement) {
   await nextFrame();
 }
 
-/* CSS */
-
+// CSS
 function splitSelectors(text: string): string[] {
   const out: string[] = [];
   let depth = 0;
@@ -250,8 +247,6 @@ function refStyle(tag: string, env: Env): CSSStyleDeclaration {
   return cs;
 }
 
-/* Warna */
-
 let ctx2d: CanvasRenderingContext2D | null = null;
 
 // Ubah warna apa pun (oklch, rgb, dll.) menjadi hex atau rgba
@@ -273,8 +268,7 @@ function toColor(v: string): string {
   return `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(2)})`;
 }
 
-/* Ekstraksi gaya */
-
+// Ekstraksi gaya
 const INHERITED = new Set([
   'color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight',
   'letterSpacing', 'textAlign', 'textTransform', 'whiteSpace', 'listStyleType',
@@ -501,8 +495,7 @@ function extractStyles(
   return cleanStyles(out, () => env.dropped++);
 }
 
-/* Konversi DOM ke node */
-
+// Konversi DOM ke node
 const SKIP_SILENT = new Set([
   'script', 'style', 'link', 'meta', 'noscript', 'template', 'br', 'source', 'track',
   'option', 'optgroup', 'head', 'title',
@@ -671,8 +664,6 @@ function convert(el: Element, parentEl: Element, isRoot: boolean, env: Env): Nod
   };
 }
 
-/* Titik masuk */
-
 function measure(n: Node, depth = 1): { count: number; depth: number } {
   let count = 1;
   let max = depth;
@@ -722,7 +713,6 @@ export async function importHtml(raw: string, extraCss = ''): Promise<ImportResu
       plain = await makeFrame(shell('', ''), false);
       await waitForCss(content);
     } else {
-      // Tailwind CDN harus menjalankan JavaScript di iframe sandbox. Admin bisa melarangnya (Pengaturan > Sandbox Script).
       if (!usePlatform.getState().platform.sandboxScripts) {
         throw new Error(
           $t('Impor HTML yang memakai kelas Tailwind (tanpa CSS) dinonaktifkan oleh administrator. Tempel CSS-nya di kolom CSS, atau minta admin mengizinkan script sandbox.'),

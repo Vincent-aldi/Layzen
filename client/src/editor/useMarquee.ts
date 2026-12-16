@@ -5,8 +5,6 @@ import { useUi } from './uiStore';
 import { pickInRect, selectionOf, lockedIds } from './selection';
 import type { Rect } from './selection';
 
-// Kotak seleksi (marquee): seret di area kosong (di luar kertas, atau bagian halaman yang kosong).
-// Shift/Ctrl/Cmd = tambahkan ke pilihan yang sudah ada.
 export function useMarquee() {
   const [rect, setRect] = useState<Rect | null>(null);
   const suppressClick = useRef(false);

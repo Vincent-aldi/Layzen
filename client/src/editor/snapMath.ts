@@ -1,7 +1,5 @@
-// Perhitungan snap dan garis bantu. Semua koordinat dalam piksel layar.
-
+// Perhitungan snap dan garis bantu.
 export const SNAP_PX = 6;
-
 export interface SnapRect {
   left: number;
   top: number;

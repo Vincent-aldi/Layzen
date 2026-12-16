@@ -471,7 +471,6 @@ export default function EditorDnd({ children }: { children: ReactNode }) {
       else useEditor.getState().nudgeFree(data.id, dx, dy);
       return;
     }
-    // Elemen yang ditata Flex/Grid induknya tidak bisa diletakkan bebas: beri tahu alasannya
     const flowHint = () => {
       if (data.kind !== "move") return;
       const loc = findParent(design, data.id);
