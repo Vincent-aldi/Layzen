@@ -21,7 +21,7 @@ const currentBp = () => useUi.getState().device;
 
 const isBox = (n: Node) => n.type === 'container' || n.type === 'navbar';
 
-// Elemen baru bebas digeser (posisi bebas) kecuali induknya mengatur anaknya sendiri lewat Flex/Grid.
+// Elemen baru bebas digeser (posisi bebas)
 export function canFreeParent(parent: Node, bp: Breakpoint): boolean {
   if (!isBox(parent)) return false;
   const laidOut = (d?: string) => d === 'flex' || d === 'grid' || d === 'inline-flex' || d === 'inline-grid';
@@ -59,7 +59,6 @@ export function findNode(node: Node, id: string): Node | null {
   return null;
 }
 
-// Cari induk dan posisi sebuah elemen di dalam daftar anaknya
 export function findParent(root: Node, id: string): { parent: Node; index: number } | null {
   const kids = root.children ?? [];
   for (let i = 0; i < kids.length; i++) {
@@ -70,7 +69,6 @@ export function findParent(root: Node, id: string): { parent: Node; index: numbe
   return null;
 }
 
-// Salin elemen beserta seluruh turunannya, dengan id baru untuk semuanya
 export function cloneWithNewIds(n: Node): Node {
   return { ...n, id: newId(), children: n.children?.map(cloneWithNewIds) };
 }
@@ -107,7 +105,6 @@ interface EditorState {
   past: Node[];
   future: Node[];
   selectedId: string | null;
-  // Seluruh elemen terpilih (termasuk selectedId). Lihat selection.ts: dipakai lewat selectionOf().
   selectedIds: string[];
   clipboard: Node[] | null;
   fonts: CustomFont[];
@@ -115,18 +112,15 @@ interface EditorState {
   addFont: (f: CustomFont) => void;
   removeFont: (id: string) => void;
   select: (id: string | null) => void;
-  // Multi-select
   selectMany: (ids: string[], primary?: string) => void;
   toggleSelect: (id: string) => void;
   selectAll: () => void;
   reorderSelected: (to: 'front' | 'back') => void;
   nudgeMany: (ids: string[], dx: number, dy: number) => void;
   nudgeSelected: (dx: number, dy: number) => boolean;
-  // Group / Ungroup / Lock. `measure` hanya untuk pengujian; bawaannya mengukur elemen di canvas.
   groupSelected: (measure?: Measure) => GroupResult;
   ungroupSelected: (measure?: Measure) => GroupResult;
   toggleLock: (id?: string) => void;
-  // Align / Distribute untuk elemen berposisi bebas. `deps` hanya untuk pengujian; bawaannya mengukur canvas.
   alignSelected: (kind: AlignKind, deps?: AlignDeps) => GroupResult;
   distributeSelected: (axis: DistributeAxis, deps?: AlignDeps) => GroupResult;
   moveFreeBy: (deltas: Deltas) => void;
@@ -134,8 +128,8 @@ interface EditorState {
   updateProps: (id: string, key: string, value: string) => void;
   setDesign: (d: Node) => void;
   loadDesign: (d: Node, fonts?: CustomFont[]) => void;
-  // Banyak halaman. `design` selalu pohon halaman yang aktif; halaman lain ada di pageData.
-  rev: number; // naik setiap dokumen berubah (dipakai penanda "belum tersimpan")
+
+  rev: number;
   pages: PageMeta[];
   activePageId: string;
   pageData: Record<string, PageData>;
@@ -202,19 +196,16 @@ function withHistory(s: EditorState, design: Node) {
   };
 }
 
-// Pohon semua halaman (halaman aktif = design)
 const pageTrees = (s: EditorState): Record<string, Node> => ({
   ...Object.fromEntries(Object.entries(s.pageData).map(([id, d]) => [id, d.tree])),
   [s.activePageId]: s.design,
 });
 
-// Bila id termasuk pilihan ganda, perubahan berlaku untuk seluruh pilihan (seperti inspector Figma)
 const targetsOf = (s: EditorState, id: string): string[] => {
   const sel = selectionOf(s);
   return sel.length > 1 && sel.includes(id) ? sel : [id];
 };
 
-// Elemen terpilih (tingkat atas saja) sesuai urutan dokumen, untuk salin/potong
 const pickSelected = (s: EditorState): Node[] => {
   const ids = topLevelOnly(s.design, selectionOf(s)).filter((x) => x !== s.design.id);
   return docOrder(s.design)
@@ -252,7 +243,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return { selectedIds: list, selectedId: p };
     }),
 
-  // Shift/Ctrl/Cmd + klik: tambah atau lepas satu elemen dari pilihan
   toggleSelect: (id) =>
     set((s) => {
       if (id === s.design.id || !findNode(s.design, id)) return s;
@@ -261,7 +251,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return { selectedIds: next, selectedId: next.includes(id) ? id : (next[next.length - 1] ?? null) };
     }),
 
-  // Ctrl+A: semua elemen selevel (satu induk) dengan elemen utama; tanpa pilihan = anak-anak halaman
   selectAll: () =>
     set((s) => {
       const loc = s.selectedId ? findParent(s.design, s.selectedId) : null;
@@ -294,7 +283,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return changed ? withHistory(s, design) : s;
     }),
 
-  // Geser beberapa elemen berposisi bebas sekaligus (satu langkah undo)
   nudgeMany: (ids, dx, dy) =>
     set((s) => {
       const bp = currentBp();
@@ -314,7 +302,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return changed ? withHistory(s, design) : s;
     }),
 
-  // Ctrl+G: bungkus elemen terpilih dalam satu grup
   groupSelected: (measure = measureNode) => {
     const s = get();
     const plan = planGroup(s.design, selectionOf(s), currentBp(), measure);
@@ -326,7 +313,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     return { ok: true, message: plan.message };
   },
 
-  // Ctrl+Shift+G: keluarkan isi grup ke induknya, grupnya dihapus
   ungroupSelected: (measure = measureNode) => {
     const s = get();
     const plan = planUngroup(s.design, selectionOf(s), currentBp(), measure);
@@ -345,7 +331,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     return { ok: true, message: plan.message };
   },
 
-  // Ctrl+Shift+L: kunci atau buka kunci (bila ada yang belum terkunci -> kunci semua; selain itu buka semua)
   toggleLock: (id) =>
     set((s) => {
       const targets = (id ? targetsOf(s, id) : selectionOf(s)).filter((t) => t !== s.design.id);
@@ -364,7 +349,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       return withHistory(s, design);
     }),
 
-  // Ratakan elemen berposisi bebas (kiri, tengah, kanan, atas, tengah vertikal, bawah)
+  // Rata elemen berposisi bebas (kiri, tengah, kanan, atas, tengah vertikal, bawah)
   alignSelected: (kind, deps) => {
     const s = get();
     const plan = planAlign(s.design, selectionOf(s), currentBp(), kind, deps ?? domAlignDeps(useUi.getState().zoom));
@@ -373,7 +358,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     return { ok: true, message: plan.message };
   },
 
-  // Bagi jarak antar elemen berposisi bebas secara merata (minimal 3 elemen)
   distributeSelected: (axis, deps) => {
     const s = get();
     const plan = planDistribute(s.design, selectionOf(s), currentBp(), axis, deps ?? domAlignDeps(useUi.getState().zoom));
@@ -382,7 +366,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     return { ok: true, message: plan.message };
   },
 
-  // Geser banyak elemen bebas dengan selisih masing-masing (satu langkah undo)
   moveFreeBy: (deltas) =>
     set((s) => {
       const bp = currentBp();
@@ -403,7 +386,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return changed ? withHistory(s, design) : s;
     }),
 
-  // Dipakai tombol panah: mengembalikan true bila ada elemen berposisi bebas yang digeser
   nudgeSelected: (dx, dy) => {
     const st = get();
     const bp = currentBp();
@@ -458,7 +440,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     });
   },
 
-  // 1 halaman = format lama (pohon saja); 2+ halaman = pembungkus
   getDocument: () => {
     const s = get();
     return buildDocument(s.pages, pageTrees(s));
@@ -555,7 +536,6 @@ export const useEditor = create<EditorState>((set, get) => ({
     return { ok: true };
   },
 
-  // Halaman terakhir tidak bisa dihapus. Menghapus halaman aktif pindah ke halaman di dekatnya.
   deletePage: (id) => {
     const s = get();
     const idx = s.pages.findIndex((p) => p.id === id);
@@ -576,7 +556,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       if (i < 0 || j < 0 || j >= s.pages.length) return s;
       const pages = [...s.pages];
       [pages[i], pages[j]] = [pages[j], pages[i]];
-      return { pages: normalizeSlugs(pages), rev: s.rev + 1 }; // halaman pertama selalu index.html
+      return { pages: normalizeSlugs(pages), rev: s.rev + 1 };
     }),
 
   // Layer baru: container kosong (di dalam container kosong terpilih, atau setelah elemen terpilih, atau di akhir halaman)
@@ -652,7 +632,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return { ...withHistory(s, next), selectedId: id };
     }),
 
-  // Bila id termasuk pilihan ganda, seluruh pilihan ikut dihapus
   removeNode: (id) =>
     set((s) => {
       if (id === s.design.id) return s;
@@ -678,7 +657,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   renameNode: (id, name) =>
     set((s) => withHistory(s, mapNode(s.design, id, (n) => ({ ...n, name })))),
 
-  // Duplikat: salinan diletakkan tepat setelah elemen asal (seluruh pilihan bila id termasuk pilihan ganda)
+  // Duplikat
   duplicateNode: (id) =>
     set((s) => {
       if (id === s.design.id) return s;
@@ -724,11 +703,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       };
     }),
 
-  // Tempel:
-  // - tanpa pilihan, atau root terpilih  -> masuk di akhir root
-  // - kontainer kosong terpilih          -> masuk ke dalamnya
-  // - selain itu                         -> tepat setelah elemen utama
-  // Hasil tempel menjadi pilihan baru.
   pasteClipboard: () =>
     set((s) => {
       if (!s.clipboard?.length) return s;
@@ -762,7 +736,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return { ...withHistory(s, design), selectedId: ids[ids.length - 1], selectedIds: ids };
     }),
 
-  // Geser urutan elemen satu langkah di dalam induknya
   shiftNode: (id, dir) =>
     set((s) => {
       const loc = findParent(s.design, id);
@@ -790,7 +763,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return withHistory(s, mapNode(s.design, id, (n) => applyFreeAt(n, bp, free)));
     }),
 
-  // Satu langkah undo: elemen jadi bebas, lebarnya dikunci, dan tinggi induk dipertahankan
   convertToFree: (id, free, nodePatch, parentId, parentPatch) =>
     set((s) => {
       const bp = currentBp();
@@ -801,8 +773,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       return { ...withHistory(s, next), selectedId: id };
     }),
 
-  // Lepas layout Flex/Grid sebuah induk: semua anak jadi berposisi bebas di koordinat saat ini.
-  // Satu langkah undo; pilihan elemen tidak berubah.
   freezeChildren: (parentId, items, parentPatch) =>
     set((s) => {
       if (!items.length) return s;
@@ -828,7 +798,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       };
     }),
 
-  // Geser elemen bebas. dx dan dy searah layar, jadi dibalik untuk patokan kanan/bawah.
   nudgeFree: (id, dx, dy) =>
     set((s) => {
       if (lockedIds(s.design).has(id)) return s;
@@ -847,7 +816,6 @@ export const useEditor = create<EditorState>((set, get) => ({
       };
     }),
 
-  // Kembalikan elemen ke nilai dari ukuran di atasnya (hanya berlaku di tablet/mobile)
   resetOverride: (id, field, key) =>
     set((s) => {
       const bp = currentBp();

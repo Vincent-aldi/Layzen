@@ -47,8 +47,6 @@ export default function PropertiesPanel() {
   if (!node) return null;
   const isRoot = node.id === design.id;
   const r = resolveAt(node, device);
-
-  // Tombol "Lepas layout" selalu tampil; nonaktif dengan alasan bila tidak bisa dijalankan
   const parentId = findParent(design, node.id)?.parent.id;
   const flowLocked = !r.free && !canFreeNode(node.id);
   const selfReason = freezeBlockReason(node.id);
