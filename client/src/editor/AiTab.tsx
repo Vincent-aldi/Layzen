@@ -1,4 +1,3 @@
-// client/src/editor/AiTab.tsx
 import { useCallback, useEffect, useState } from 'react';
 import { Sparkles, Loader2, LayoutTemplate } from 'lucide-react';
 import { api } from '../api';
@@ -70,7 +69,6 @@ export default function AiTab() {
     loadStatus();
   }, [loadStatus]);
 
-  // Lebar (px) elemen tujuan, supaya AI tahu ruang yang tersedia
   const widthOf = (id?: string | null) => {
     const el = id ? document.querySelector<HTMLElement>(`[data-node-id="${id}"]`) : null;
     return el ? Math.round(el.offsetWidth) : undefined;
@@ -106,7 +104,6 @@ export default function AiTab() {
     }
   }
 
-  // Satu halaman utuh, sama seperti "Mulai dari ide" di dashboard
   async function runPage() {
     const root = useEditor.getState().design;
     if (
