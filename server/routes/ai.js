@@ -64,7 +64,10 @@ router.post('/generate', ...minuteLimits, async (req, res, next) => {
 
   try {
     if (!(await takeSlot(req, res))) return;
-    const node = await generateNode(prompt, context);
+    const viewport = ['desktop', 'tablet', 'mobile'].includes(req.body.viewport) ? req.body.viewport : 'desktop';
+    const pw = Number(req.body.parentWidth);
+    const parentWidth = Number.isFinite(pw) && pw >= 100 && pw <= 4000 ? Math.round(pw) : undefined;
+    const node = await generateNode(prompt, context, { viewport, parentWidth });
     res.json({ node, usage: await getUsage(req.user.id) });
   } catch (e) {
     next(e); // handler error di index.js: status 4xx diteruskan, 5xx disamarkan

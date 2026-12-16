@@ -10,7 +10,7 @@ const JSON_MODE = process.env.AI_JSON_MODE !== 'false';
 
 const aiEnabled = () => !!(BASE && KEY && MODEL);
 
-const RULES = `Kamu adalah asisten desain UI untuk editor visual Layzen.
+const RULES_A = `Kamu adalah asisten desain UI untuk editor visual Layzen.
 Balas HANYA dengan satu objek JSON (tanpa teks lain, tanpa markdown).
 
 Node:
@@ -25,16 +25,43 @@ Aturan:
 - Nama gaya CSS memakai camelCase (backgroundColor, fontSize, flexDirection). Semua nilai berupa string.
 - Susun tata letak dengan flex/grid (display, flexDirection, gap, padding, justifyContent, alignItems). Jangan pakai posisi absolut.
 - Node paling luar harus bertipe container.
-- Desain harus tetap nyaman di layar ponsel (lebar 390px): hindari lebar tetap yang besar dalam piksel (pakai persentase atau maxWidth), dan beri baris menu atau tombol flexWrap "wrap".
-- Hanya container dan navbar yang boleh punya children. Teks ada di props.text.
+`;
+const RULES_B = `- Hanya container dan navbar yang boleh punya children. Teks ada di props.text.
 - Gambar: pakai https://placehold.co/800x600 sebagai src dan isi alt.
 - Jangan membuat script, style, iframe, atau atribut event.
 - Tulis semua teks dalam bahasa yang sama dengan permintaan pengguna.`;
+const MOBILE_RULE = `- Desain harus tetap nyaman di layar ponsel (lebar 390px): hindari lebar tetap yang besar dalam piksel (pakai persentase atau maxWidth), dan beri baris menu atau tombol flexWrap "wrap".
+`;
+const RULES = RULES_A + MOBILE_RULE + RULES_B; // dipakai halaman utuh (dashboard)
+const RULES_SECTION = RULES_A + RULES_B; // editor: tanpa paksaan "ponsel dulu"
 
 // Untuk tab AI di editor: satu bagian desain
-const SYSTEM_PROMPT = `${RULES}
+const SYSTEM_SECTION = `${RULES_SECTION}
 Bentuk balasan: {"node": <Node>}
-- Maksimal sekitar 60 elemen. Kedalaman maksimal 8 tingkat.`;
+- Maksimal sekitar 60 elemen. Kedalaman maksimal 8 tingkat.
+- Beri baris menu, tombol, atau kartu yang berjajar flexWrap "wrap" agar bisa turun baris di layar kecil. Versi Tablet dan Mobile dibuat otomatis oleh editor, jadi tidak perlu mendesain khusus ponsel.`;
+
+const VIEWPORTS = { desktop: 1440, tablet: 768, mobile: 390 };
+
+// Konteks dari editor: mode tampilan kanvas dan lebar tempat hasil akan dimasukkan
+function viewportNote({ viewport, parentWidth } = {}, editing = false) {
+  const vw = VIEWPORTS[viewport] ? viewport : 'desktop';
+  const lines = [];
+  if (vw === 'desktop') {
+    lines.push(
+      `Kanvas editor sedang dalam tampilan Desktop (lebar ${VIEWPORTS.desktop}px). Rancang untuk Desktop terlebih dahulu: tata letak lebar penuh dan multi-kolom bila cocok (grid atau flex row), width "100%", isi dibatasi maxWidth sekitar 1200px dan di tengah (margin "0 auto"). Jangan membuat desain sempit satu kolom bergaya ponsel.`
+    );
+  } else if (vw === 'tablet') {
+    lines.push(`Kanvas editor sedang dalam tampilan Tablet (lebar ${VIEWPORTS.tablet}px). Rancang untuk lebar itu, maksimal 2 kolom.`);
+  } else {
+    lines.push(`Kanvas editor sedang dalam tampilan Mobile (lebar ${VIEWPORTS.mobile}px). Rancang satu kolom yang nyaman di layar ponsel.`);
+  }
+  if (Number.isFinite(parentWidth) && parentWidth >= 100) {
+    lines.push(`Hasil akan ${editing ? 'menggantikan elemen' : 'dimasukkan ke container'} selebar sekitar ${Math.round(parentWidth)}px. Isi lebar itu (width "100%"); jangan lebih lebar darinya.`);
+  }
+  if (editing) lines.push('Pertahankan tata letak, lebar, dan gaya desain asli kecuali permintaan meminta perubahan.');
+  return lines.join('\n');
+}
 
 // Untuk kartu "Mulai dari ide" di dashboard: satu halaman utuh
 const SYSTEM_PAGE = `${RULES}
@@ -151,12 +178,15 @@ async function run(messages, finish, maxTokens) {
   throw Object.assign(new Error('AI belum menghasilkan desain yang valid. Coba ubah permintaanmu.'), { status: 422, cause: lastErr });
 }
 
-// Tab AI di editor. prompt = permintaan pengguna; context = (opsional) subtree terpilih yang akan diubah
-function generateNode(prompt, context) {
-  const user = context
+// Tab AI di editor. prompt = permintaan pengguna; context = (opsional) subtree terpilih yang akan diubah;
+// opts = { viewport, parentWidth } dari editor
+function generateNode(prompt, context, opts = {}) {
+  const editing = !!context;
+  const user = editing
     ? `Ubah desain berikut sesuai permintaan. Kembalikan seluruh node hasil ubahan.\nDesain saat ini:\n${JSON.stringify(context)}\n\nPermintaan: ${prompt}`
     : `Buat desain: ${prompt}`;
-  return run([{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: user }], (raw) => prepare(raw), 4000);
+  const system = `${SYSTEM_SECTION}\n\n${viewportNote(opts, editing)}`;
+  return run([{ role: 'system', content: system }, { role: 'user', content: user }], (raw) => prepare(raw), 4000);
 }
 
 // Dashboard "Mulai dari ide": satu halaman utuh + judul proyek
