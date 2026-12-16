@@ -145,11 +145,6 @@ export default function PositionSection({ node }: { node: Node }) {
             {$t('⇣ Ikuti alur di')} {device === 'tablet' ? $t('Tablet & Mobile') : $t('Mobile')}
           </button>
         )}
-        {locked && (
-          <p className="mt-2 text-[11px] leading-4 text-muted">
-            {$t('Elemen ini ditata oleh layout Flex/Grid induknya, jadi posisinya mengikuti induk.')}
-          </p>
-        )}
         {locked && device !== 'desktop' && (
           <p className="mt-2 text-[11px] leading-4 text-muted">
             {$t('Melepas layout Flex/Grid hanya tersedia di tampilan Desktop.')}
